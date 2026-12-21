@@ -27,6 +27,7 @@ pub mod collections {
 
 pub mod objects {
 	pub mod chord_diagram;
+	pub mod permutation;
 	#[cfg(feature = "petgraph")]
 	pub mod graph;
 	#[cfg(feature = "petgraph")]
