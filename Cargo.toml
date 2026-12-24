@@ -1,6 +1,6 @@
 [package]
 name = "rcomb"
-version = "0.8.0"
+version = "0.8.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 keywords = ["combinatorics", "mathematics"]
@@ -20,7 +20,7 @@ geng = []
 [dependencies]
 rayon = { version = "1.12.0", optional = true }
 petgraph = { version = "0.8.3", optional = true }
-itertools = "0.15.0"
+itertools = "0.16.0"
 radix_trie = "0.3.0"
 divisors = "0.2.1"
 prime-factor = { version = "0.7.0", default-features = false }

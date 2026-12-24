@@ -255,4 +255,32 @@ impl Permutation {
 		}
 		v
 	}
+	pub fn lehmer(&self) -> Vec<usize> {
+		let n = self.degree();
+		(0..n).map(|i| {
+			(i + 1..n)
+				.filter(|&j| self[j] < self[i])
+				.count()
+		}).collect()
+	}
+	pub fn index(&self) -> usize {
+		let n = self.degree();
+		let lehmer = self.lehmer();
+		(0..n).map(|i| {
+			lehmer[i] * (2..=n - 1 - i).product::<usize>()
+		}).sum()
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	#[test]
+	fn index_consistent() {
+		for n in 0..=10 {
+			for (i, pi) in Permutation::iterate_deg_inner(n).enumerate() {
+				assert_eq!(pi.index(), i);
+			}
+		}
+	}
 }
