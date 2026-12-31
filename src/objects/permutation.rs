@@ -206,6 +206,14 @@ impl Permutation {
 	pub fn is_id(&self) -> bool {
 		self.data.iter().enumerate().all(|(i, &a)| i == a)
 	}
+	pub fn mul_assign_buf(&mut self, rhs: &Permutation, buf: &mut [usize]) {
+		debug_assert_eq!(self.degree(), rhs.degree(), "cannot multiply permutations of sizes {} and {}", self.degree(), rhs.degree());
+		let n = self.degree();
+		for i in 0..n {
+			buf[i] = self[rhs[i]];
+		}
+		self.data.copy_from_slice(buf);
+	}
 	pub fn inv(&self) -> Self {
 		let n = self.degree();
 		let mut data = vec![0; n];
