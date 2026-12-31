@@ -265,10 +265,43 @@ impl Permutation {
 	}
 	pub fn index(&self) -> usize {
 		let n = self.degree();
-		let lehmer = self.lehmer();
 		(0..n).map(|i| {
-			lehmer[i] * (2..=n - 1 - i).product::<usize>()
+			let k = (i + 1..n)
+				.filter(|&j| self[j] < self[i])
+				.count();
+			k * factorial(n - 1 - i)
 		}).sum()
+	}
+}
+
+const FACTORIAL: &[usize] = &[
+	1,
+	1,
+	2,
+	6,
+	24,
+	120,
+	720,
+	5040,
+	40320,
+	362880,
+	3628800,
+	39916800,
+	479001600,
+	6227020800,
+	87178291200,
+	1307674368000,
+	20922789888000,
+	355687428096000,
+	6402373705728000,
+	121645100408832000,
+	2432902008176640000
+];
+fn factorial(n: usize) -> usize {
+	if n < FACTORIAL.len() {
+		FACTORIAL[n]
+	} else {
+		panic!("factorial({n}): usize overflow");
 	}
 }
 
