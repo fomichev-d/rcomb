@@ -13,6 +13,8 @@ pub use rayon;
 #[cfg_attr(docsrs, doc(cfg(feature = "petgraph")))]
 #[cfg(feature = "petgraph")]
 pub use petgraph;
+#[cfg(feature = "feanor-math")]
+pub use feanor_math;
 
 // modules
 

@@ -54,6 +54,23 @@ impl<R: RingStore> PartialEq for SparseVector<El<R>, R> {
 	}
 }
 impl<R: RingStore> Eq for SparseVector<El<R>, R> {}
+impl<'a, R: RingStore> IntoIterator for &'a SparseVector<El<R>, R> {
+	type Item = (usize, &'a El<R>);
+	type IntoIter = std::iter::Map<
+		std::collections::hash_map::Iter<'a, usize, El<R>>,
+		fn((&'a usize, &'a El<R>)) -> (usize, &'a El<R>)
+	>;
+	fn into_iter(self) -> Self::IntoIter {
+		self.data.iter().map(|(&k, v)| (k, v))
+	}
+}
+impl<R: RingStore> IntoIterator for SparseVector<El<R>, R> {
+	type Item = (usize, El<R>);
+	type IntoIter = std::collections::hash_map::IntoIter<usize, El<R>>;
+	fn into_iter(self) -> Self::IntoIter {
+		self.data.into_iter()
+	}
+}
 impl<R: RingStore> Vector<usize, El<R>, R> for SparseVector<El<R>, R> {
 	fn ring(&self) -> &R { &self.ring }
 	fn set(&mut self, k: usize, coef: El<R>) {
@@ -62,6 +79,12 @@ impl<R: RingStore> Vector<usize, El<R>, R> for SparseVector<El<R>, R> {
 		} else {
 			self.data.insert(k, coef);
 		}
+	}
+	fn get(&self, i: &usize) -> Option<&El<R>> {
+		self.data.get(i)
+	}
+	fn clear(&mut self) {
+		self.data.clear();
 	}
 	fn add(&mut self, k: usize, coef: El<R>) {
 		if let Some(x) = self.data.get_mut(&k) {
@@ -127,7 +150,7 @@ impl<R: RingStore> Vector<usize, El<R>, R> for SparseVector<El<R>, R> {
 	fn dot(&self, rhs: &Self) -> El<R> {
 		self.data.iter()
 			.filter_map(|(i, val)| {
-				rhs.get(*i).map(|other_val| self.ring.mul_ref(val, other_val))
+				rhs.get(i).map(|other_val| self.ring.mul_ref(val, other_val))
 			})
 			.reduce(|mut a, b| {
 				self.ring.add_assign(&mut a, b);
@@ -137,7 +160,7 @@ impl<R: RingStore> Vector<usize, El<R>, R> for SparseVector<El<R>, R> {
 	}
 	fn dot_in<R2: RingBase + ?Sized, H: Homomorphism<R::Type, R2>>(&self, hom: H, rhs: &Self) -> R2::Element {
 		self.data.iter()
-			.filter_map(|(&k, val)| {
+			.filter_map(|(k, val)| {
 				rhs.get(k).map(|other_val| {
 					let a = hom.map_ref(val);
 					let b = hom.map_ref(other_val);
@@ -150,6 +173,7 @@ impl<R: RingStore> Vector<usize, El<R>, R> for SparseVector<El<R>, R> {
 			})
 			.unwrap_or_else(|| hom.codomain().zero())
 	}
+
 	fn par_add_assign(&mut self, rhs: &Self) where El<R>: Sync + Send, R: Sync {
 		for (&i, _) in rhs.data.iter() {
 			if !self.data.contains_key(&i) {
@@ -226,7 +250,7 @@ impl<R: RingStore> Vector<usize, El<R>, R> for SparseVector<El<R>, R> {
 	fn par_dot(&self, rhs: &Self) -> El<R> where El<R>: Sync + Send, R: Sync {
 		self.data.par_iter()
 			.filter_map(|(i, val)| {
-				rhs.get(*i).map(|other_val| self.ring.mul_ref(val, other_val))
+				rhs.get(i).map(|other_val| self.ring.mul_ref(val, other_val))
 			})
 			.reduce(|| { self.ring.zero() }, |mut a, b| {
 				self.ring.add_assign(&mut a, b);
@@ -244,7 +268,7 @@ impl<R: RingStore> Vector<usize, El<R>, R> for SparseVector<El<R>, R> {
 		R2::Element: Sync + Send
 	{
 		self.data.par_iter()
-			.filter_map(|(&i, val)| {
+			.filter_map(|(i, val)| {
 				rhs.get(i).map(|other_val| {
 					let a = hom.map_ref(val);
 					let b = hom.map_ref(other_val);
@@ -273,9 +297,6 @@ impl<R: RingStore> SparseVector<El<R>, R> {
 		}
 	}
 
-	pub fn get(&self, i: usize) -> Option<&El<R>> {
-		self.data.get(&i)
-	}
 	pub fn indices(&self) -> impl Iterator<Item=usize> {
 		self.data.iter().map(|(&i, _)| i)
 	}

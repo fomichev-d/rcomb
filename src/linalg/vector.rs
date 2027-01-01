@@ -9,6 +9,10 @@ pub trait Vector<I, T, R=()> {
 	fn ring(&self) -> &R;
 	/// Sets the coefficient corresponding to `k`.
 	fn set(&mut self, k: I, coef: T);
+	/// Returns the stored coefficient if there is any.
+	fn get(&self, k: &I) -> Option<&T>;
+	/// Sets the vector to zero.
+	fn clear(&mut self);
 	/// Adds `v` to the coefficient corresponding to `k`.
 	fn add(&mut self, k: I, coef: T);
 	/// Subtracts `v` from the coefficient corresponding to `k`.
@@ -39,6 +43,10 @@ pub trait Vector<I, T, R=()> {
 	fn dot_in_can<R2: RingStore>(&self, ring: R2, rhs: &Self) -> El<R2> where R: RingStore, R2::Type: CanHomFrom<R::Type> {
 		let hom = ring.can_hom(self.ring()).unwrap();
 		self.dot_in(hom, rhs)
+	}
+
+	fn iter<'a>(&'a self) -> <&'a Self as IntoIterator>::IntoIter where &'a Self: IntoIterator {
+		self.into_iter()
 	}
 
 	/// A parallel version of `add_assign`.

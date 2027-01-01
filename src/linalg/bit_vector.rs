@@ -64,6 +64,40 @@ impl AddAssign<&Self> for BitVector {
 		Vector::add_assign(self, rhs);
 	}
 }
+pub struct BitVectorIter<'a> {
+	data: &'a [u64],
+	block_i: usize,
+	k: usize
+}
+impl<'a> Iterator for BitVectorIter<'a> {
+	type Item = usize;
+	fn next(&mut self) -> Option<Self::Item> {
+		while self.block_i < self.data.len() {
+			let block = self.data[self.block_i];
+			while self.k < 64 {
+				let k = self.k;
+				self.k += 1;
+				if (block >> k) & 1 == 1 {
+					return Some(self.block_i * 64 + k);
+				}
+			}
+			self.k = 0;
+			self.block_i += 1;
+		}
+		None
+	}
+}
+impl<'a> IntoIterator for &'a BitVector {
+	type Item = usize;
+	type IntoIter = BitVectorIter<'a>;
+	fn into_iter(self) -> Self::IntoIter {
+		BitVectorIter {
+			data: &self.data,
+			block_i: 0,
+			k: 0
+		}
+	}
+}
 impl Vector<usize, El<Fp<2>>, Fp<2>> for BitVector {
 	fn ring(&self) -> &Fp<2> { &Fp::<2>::RING }
 	fn set(&mut self, i: usize, coef: El<Fp<2>>) {
@@ -79,6 +113,20 @@ impl Vector<usize, El<Fp<2>>, Fp<2>> for BitVector {
 				self.reduce();
 			}
 		}
+	}
+	fn get(&self, i: &usize) -> Option<&El<Fp<2>>> {
+		let (j, k) = (i / 64, i % 64);
+		if j >= self.data.len() {
+			return None;
+		}
+		if (self.data[j] >> k) & 1 == 1 {
+			Some(&1)
+		} else {
+			Some(&0)
+		}
+	}
+	fn clear(&mut self) {
+		self.data.clear();
 	}
 	fn add(&mut self, i: usize, coef: El<Fp<2>>) {
 		if Fp::<2>::RING.is_zero(&coef) { return; }
@@ -152,17 +200,6 @@ impl BitVector {
 		let mut data = vec![0; j + 1];
 		data[j] |= 1 << k;
 		Self { data }
-	}
-	pub fn clear(&mut self) {
-		self.data.clear();
-	}
-	pub fn indices(&self) -> impl Iterator<Item=usize> + Sync + Send {
-		(0..self.data.len()).flat_map(|j| {
-			let block = self.data[j];
-			(0..64)
-				.filter(move |k| (block >> k) & 1 == 1)
-				.map(move |k| j * 64 + k)
-		})
 	}
 	// preserves invariant: the highest block is not zero
 	#[inline(always)]

@@ -77,6 +77,12 @@ impl<G: Ord + Clone, R: RingStore> Vector<G, El<R>, R> for BTreeVector<G, El<R>,
 			self.data.insert(k, coef);
 		}
 	}
+	fn get(&self, s: &G) -> Option<&El<R>> {
+		self.data.get(s)
+	}
+	fn clear(&mut self) {
+		self.data.clear();
+	}
 	fn add(&mut self, k: G, coef: El<R>) {
 		if let Some(x) = self.data.get_mut(&k) {
 			self.ring.add_assign(x, coef);
@@ -164,6 +170,7 @@ impl<G: Ord + Clone, R: RingStore> Vector<G, El<R>, R> for BTreeVector<G, El<R>,
 			})
 			.unwrap_or_else(|| hom.codomain().zero())
 	}
+
 	fn par_add_assign(&mut self, rhs: &Self) where G: Sync, El<R>: Sync + Send, R: Sync {
 		for (s, _) in rhs.data.iter() {
 			if !self.data.contains_key(s) {
@@ -284,9 +291,6 @@ impl<G: Ord + Clone, R: RingStore> BTreeVector<G, El<R>, R> {
 		data.insert(s, ring.one());
 		Self { data, ring }
 	}
-	pub fn get(&self, s: &G) -> Option<&El<R>> {
-		self.data.get(s)
-	}
 	pub fn len(&self) -> usize {
 		self.data.len()
 	}
@@ -295,8 +299,5 @@ impl<G: Ord + Clone, R: RingStore> BTreeVector<G, El<R>, R> {
 	}
 	pub fn pop_last(&mut self) -> Option<(G, El<R>)> {
 		self.data.pop_last()
-	}
-	pub fn iter(&self) -> <&Self as IntoIterator>::IntoIter {
-		self.into_iter()
 	}
 }
