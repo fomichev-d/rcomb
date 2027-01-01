@@ -6,7 +6,10 @@ use std::ops::*;
 
 use feanor_math::homomorphism::Homomorphism;
 use feanor_math::ring::{El, RingBase, RingStore};
-use feanor_math::rings::zn::zn_static::Fp;
+use feanor_math::rings::zn::zn_static::*;
+
+const ZERO: ZnEl<2> = ZnEl::new(0);
+const ONE: ZnEl<2> = ZnEl::new(1);
 
 /// An optimised sparse `Vector` implementation over Z/2Z.
 #[derive(Clone, PartialEq, Eq, Default)]
@@ -120,9 +123,9 @@ impl Vector<usize, El<Fp<2>>, Fp<2>> for BitVector {
 			return None;
 		}
 		if (self.data[j] >> k) & 1 == 1 {
-			Some(&1)
+			Some(&ONE)
 		} else {
-			Some(&0)
+			Some(&ZERO)
 		}
 	}
 	fn clear(&mut self) {
