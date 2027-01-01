@@ -44,6 +44,18 @@ pub mod objects {
 	pub mod graph_template;
 }
 
+#[cfg(feature = "feanor-math")]
+pub mod linalg {
+	mod vector;
+	pub use vector::*;
+	mod btree_vector;
+	pub use btree_vector::*;
+	mod bit_vector;
+	pub use bit_vector::*;
+	mod sparse_vector;
+	pub use sparse_vector::*;
+}
+
 pub mod io {
 	mod csv;
 	pub use csv::*;

@@ -3,7 +3,27 @@
 
 Combinatorial objects, traits, collections implemented in Rust.
 
-Not stable yet.
+The core traits are:
+- `CombEq` - combinatorial objects with equality up to isomorphism;
+- `CombGrad` - graded combinatorial objects;
+- `CombEnum` - enumerable graded combinatorial objects;
+- `CombCan` - combinatorial objects admitting a canonical representation.
+
+Current object coverage includes:
+- chord diagrams;
+- graphs;
+- intersection graphs;
+- framed graphs;
+- embedded graphs;
+- multigraphs;
+- cyclic orders;
+- permutations.
+
+There are also:
+- `CombMap`/`CombSet` for maps and sets involving combinatorial objects;
+- `CombIndex`/`HashIndex` for indexing sets of objects;
+- CSV import/export for combinatorial collections;
+- `BitVector`, `BTreeVector`, `SparseVector`.
 
 ## License
 
